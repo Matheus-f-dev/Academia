@@ -33,4 +33,4 @@ Landing page de alta conversão desenvolvida para Leonardo Rocha, personal train
 - **Font Awesome** para ícones
 - **Google Fonts** (Inter + Montserrat)
 
-
+  
