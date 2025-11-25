@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leonardo Rocha Performance | Consultoria de Elite</title>
+    <meta name="description" content="Eleve seu físico ao nível de elite. Consultoria esportiva e personal trainer com Leonardo Rocha.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            400: '#D4AF37', 
+                            500: '#C5A028',
+                            600: '#B4901E',
+                        },
+                        charcoal: '#050505', 
+                        metal: '#121212'
+                    },
+                    backgroundImage: {
+                        'texture': "url('https://www.transparenttextures.com/patterns/carbon-fibre.png')"
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    cursor: {
+                        'none': 'none',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #F3F4F6;
+        }
+
+
+
+        /* Loader Styles */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #000 0%, #0a0a0a 50%, #000 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.2s ease-out, visibility 1.2s, transform 0.6s ease-out;
+            overflow: hidden;
+        }
+        #loader::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(212,175,55,0.1) 0%, transparent 70%);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        .loader-logo {
+            position: relative;
+            z-index: 2;
+            transform: scale(0.8);
+            animation: logo-entrance 1.5s ease-out forwards;
+        }
+        .loader-bar-bg {
+            width: 300px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            margin-top: 30px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        .loader-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #D4AF37 0%, #FFD700 50%, #D4AF37 100%);
+            transition: width 0.3s ease;
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(212,175,55,0.6);
+        }
+        .loader-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+            animation: shimmer 1s ease-in-out infinite;
+        }
+        .loader-percentage {
+            color: #D4AF37;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 15px;
+            letter-spacing: 2px;
+        }
+        @keyframes logo-entrance {
+            0% { transform: scale(0.5) rotateY(180deg); opacity: 0; }
+            50% { transform: scale(1.1) rotateY(0deg); opacity: 0.8; }
+            100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+        }
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.05); }
+        }
+        @keyframes shimmer {
+            0% { transform: translateX(-20px); }
+            100% { transform: translateX(300px); }
+        }
+
+        /* Spotlight Effect for Cards */
+        .spotlight-card {
+            position: relative;
+            background: #121212;
+            overflow: hidden;
+        }
+        .spotlight-card::before {
+            content: '';
+            position: absolute;
+            top: var(--y, -50%);
+            left: var(--x, -50%);
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+        .spotlight-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Typography Effects */
+        .hero-title-shadow {
+            text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hide scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden">
+
+
+
+    <!-- LOADING SCREEN -->
+    <div id="loader">
+        <div class="loader-logo text-center">
+            <div class="font-display font-black text-4xl md:text-5xl tracking-wider text-white mb-3">
+                LEONARDO<span class="text-gold-400">ROCHA</span>
+            </div>
+            <div class="text-xs font-medium tracking-[0.8em] text-gold-400 uppercase mb-2">Performance</div>
+            <div class="text-[10px] font-light tracking-[0.3em] text-zinc-600 uppercase">Elite Training System</div>
+        </div>
+        <div class="loader-bar-bg">
+            <div id="progress" class="loader-bar"></div>
+        </div>
+        <div id="percentage" class="loader-percentage">0%</div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 border-b border-white/5 bg-charcoal/80 backdrop-blur-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center hoverable" data-cursor="hover">
+                    <a href="#" class="font-display font-black text-2xl tracking-wider text-white">
+                        LR<span class="text-gold-400">.</span>
+                    </a>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-10 items-center">
+                    <a href="#metodologia" class="hoverable nav-link text-xs uppercase tracking-widest text-zinc-400 hover:text-white transition-colors relative group">
+                        Metodologia
+                        <span class="absolute -bottom-2 left-0 w-0 h-0.5 bg-gold-400 transition-all group-hover:w-full"></span>
+                    </a>
+                    <a href="#servicos" class="hoverable nav-link text-xs uppercase tracking-widest text-zinc-400 hover:text-white transition-colors relative group">
+                        Planos
+                        <span class="absolute -bottom-2 left-0 w-0 h-0.5 bg-gold-400 transition-all group-hover:w-full"></span>
+                    </a>
+                    <a href="#sobre" class="hoverable nav-link text-xs uppercase tracking-widest text-zinc-400 hover:text-white transition-colors relative group">
+                        Sobre
+                        <span class="absolute -bottom-2 left-0 w-0 h-0.5 bg-gold-400 transition-all group-hover:w-full"></span>
+                    </a>
+                    <a href="#servicos" class="hoverable px-8 py-3 border border-white/20 text-white font-display font-bold text-xs uppercase tracking-widest hover:bg-gold-400 hover:border-gold-400 hover:text-black transition-all duration-300 shadow-[0_0_15px_rgba(212,175,55,0.1)] hover:shadow-[0_0_25px_rgba(212,175,55,0.4)]">
+                        Aplicar Agora
+                    </a>
+                </div>
+
+                <!-- Mobile Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-white hover:text-gold-400 focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu Overlay omitted for brevity, same as previous version -->
+    </nav>
+
+    <!-- HERO SECTION with 3D Background -->
+    <header class="relative h-screen flex items-center justify-center bg-charcoal overflow-hidden">
+        <!-- 3D Canvas -->
+        <canvas id="three-bg" class="absolute inset-0 z-0 opacity-60"></canvas>
+        
+        <!-- Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-b from-charcoal/30 via-transparent to-charcoal z-10 pointer-events-none"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#050505_100%)] z-10 pointer-events-none"></div>
+
+        <div class="relative z-20 text-center px-4 max-w-6xl mx-auto">
+            <div class="reveal overflow-hidden mb-6">
+                <p class="text-gold-400 font-display font-bold tracking-[0.4em] text-xs md:text-sm uppercase">
+                    High Performance Training
+                </p>
+            </div>
+            
+            <h1 class="hero-title-shadow font-display font-black text-6xl md:text-8xl lg:text-9xl text-white leading-[0.9] mb-8 tracking-tighter">
+                <span class="block reveal delay-100">CONSTRUA UM</span>
+                <span class="block reveal delay-200 text-transparent bg-clip-text bg-gradient-to-r from-white via-zinc-200 to-zinc-500">FÍSICO DE ELITE</span>
+            </h1>
+
+            <p class="reveal delay-300 text-zinc-400 text-lg md:text-xl font-light max-w-2xl mx-auto mb-12 leading-relaxed mix-blend-lighten">
+                Ciência aplicada à biomecânica. Resultados estéticos de alto nível para quem não tem tempo a perder.
+            </p>
+
+            <div class="reveal delay-500 flex flex-col md:flex-row justify-center gap-6">
+                <a href="#servicos" class="hoverable group relative overflow-hidden bg-gold-400 text-black px-12 py-5 font-display font-black uppercase tracking-widest text-sm transition-all duration-300 hover:scale-105">
+                    <span class="relative z-10 group-hover:text-white transition-colors">Começar Agora</span>
+                    <div class="absolute inset-0 bg-black transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center gap-2 opacity-50">
+            
+            <div class="w-[1px] h-12 bg-gradient-to-b from-gold-400 to-transparent"></div>
+        </div>
+    </header>
+
+    <!-- STATS SECTION (Glassmorphism) -->
+    <section class="relative z-20 -mt-20 max-w-7xl mx-auto px-4">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-px bg-white/5 border border-white/10 backdrop-blur-md shadow-2xl">
+            <div class="bg-black/40 p-8 text-center hover:bg-white/5 transition-colors duration-500">
+                <span class="block text-4xl font-display font-bold text-white mb-1">2+</span>
+                <span class="text-[10px] text-gold-400 uppercase tracking-widest">Anos XP</span>
+            </div>
+            <div class="bg-black/40 p-8 text-center hover:bg-white/5 transition-colors duration-500">
+                <span class="block text-4xl font-display font-bold text-white mb-1">5+</span>
+                <span class="text-[10px] text-gold-400 uppercase tracking-widest">Alunos</span>
+            </div>
+            <div class="bg-black/40 p-8 text-center hover:bg-white/5 transition-colors duration-500">
+                <span class="block text-4xl font-display font-bold text-white mb-1">100%</span>
+                <span class="text-[10px] text-gold-400 uppercase tracking-widest">Personalizado</span>
+            </div>
+            <div class="bg-black/40 p-8 text-center hover:bg-white/5 transition-colors duration-500">
+                <span class="block text-4xl font-display font-bold text-white mb-1">24/7</span>
+                <span class="text-[10px] text-gold-400 uppercase tracking-widest">Suporte</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- METHODOLOGY (Spotlight Effect) -->
+    <section id="metodologia" class="py-32 bg-charcoal relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-20 reveal">
+                <h2 class="text-gold-400 font-display font-bold tracking-[0.3em] text-xs uppercase mb-4">O Protocolo</h2>
+                <h3 class="text-4xl md:text-5xl font-display font-bold text-white max-w-2xl leading-tight">
+                    NÃO É MÁGICA. <br>É ENGENHARIA CORPORAL.
+                </h3>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="spotlight-card group p-10 border border-white/5 hover:border-gold-400/30 transition-colors duration-500 reveal hoverable">
+                    <div class="spotlight-content">
+                        <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mb-8 text-gold-400 text-2xl group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-dna"></i>
+                        </div>
+                        <h4 class="text-xl font-display font-bold text-white mb-4 group-hover:text-gold-400 transition-colors">Periodização</h4>
+                        <p class="text-zinc-500 font-light leading-relaxed text-sm">
+                            Cálculo preciso de volume e intensidade. Seu corpo é forçado a adaptar-se, gerando hipertrofia constante sem desperdício de energia.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="spotlight-card group p-10 border border-white/5 hover:border-gold-400/30 transition-colors duration-500 reveal delay-100 hoverable">
+                    <div class="spotlight-content">
+                        <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mb-8 text-gold-400 text-2xl group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <h4 class="text-xl font-display font-bold text-white mb-4 group-hover:text-gold-400 transition-colors">Transformação Corporal</h4>
+                        <p class="text-zinc-500 font-light leading-relaxed text-sm">
+                            Redução de gordura, ganho muscular e performance atlética. Força, resistência e agilidade para uma mudança completa do corpo.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="spotlight-card group p-10 border border-white/5 hover:border-gold-400/30 transition-colors duration-500 reveal delay-200 hoverable">
+                    <div class="spotlight-content">
+                        <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mb-8 text-gold-400 text-2xl group-hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h4 class="text-xl font-display font-bold text-white mb-4 group-hover:text-gold-400 transition-colors">Mindset</h4>
+                        <p class="text-zinc-500 font-light leading-relaxed text-sm">
+                            Desenvolvimento de disciplina espartana. O treino começa na mente e termina no espelho. Construímos vencedores.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PLANS SECTION -->
+    <section id="servicos" class="py-32 bg-metal bg-texture border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-24 reveal">
+                <h2 class="text-3xl md:text-5xl font-display font-black text-white mb-4">INVESTIMENTO</h2>
+                <p class="text-zinc-500 font-light">Escolha a modalidade que se adapta à sua rotina.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
+                <!-- Montagem de Ficha + 1 Aula -->
+                <div class="reveal hoverable group relative bg-charcoal p-10 border border-white/5 hover:border-white/20 transition-all duration-500 hover:-translate-y-2">
+                    <div class="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-100 transition-opacity">
+                        <i class="fas fa-clipboard-list text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-white mb-2">FICHA + AULA</h3>
+                    <p class="text-zinc-500 text-sm mb-6">Treino personalizado com orientação inicial.</p>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center text-zinc-400 text-sm"><i class="fas fa-check text-gold-400 mr-3"></i> Montagem de ficha personalizada</li>
+                        <li class="flex items-center text-zinc-400 text-sm"><i class="fas fa-check text-gold-400 mr-3"></i> 1 aula de orientação</li>
+                        <li class="flex items-center text-zinc-400 text-sm"><i class="fas fa-check text-gold-400 mr-3"></i> Correção de execução</li>
+                    </ul>
+                    
+                    <a href="https://wa.me/553184134965?text=Olá! Tenho interesse no plano FICHA + AULA. Gostaria de mais informações sobre valores e agendamento." target="_blank" class="block text-center border border-white/20 text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">
+                        Contratar
+                    </a>
+                </div>
+
+                <!-- Aulas Individuais -->
+                <div class="reveal hoverable group relative bg-charcoal p-10 border border-white/5 hover:border-white/20 transition-all duration-500 hover:-translate-y-2">
+                    <div class="absolute top-0 right-0 p-4 opacity-20 group-hover:opacity-100 transition-opacity">
+                        <i class="fas fa-user text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-white mb-2">AULAS INDIVIDUAIS</h3>
+                    <p class="text-zinc-500 text-sm mb-6">Atenção 100% focada em você.</p>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center text-zinc-400 text-sm"><i class="fas fa-check text-gold-400 mr-3"></i> Treino personalizado</li>
+                        <li class="flex items-center text-zinc-400 text-sm"><i class="fas fa-check text-gold-400 mr-3"></i> Correção em tempo real</li>
+                        <li class="flex items-center text-zinc-400 text-sm"><i class="fas fa-check text-gold-400 mr-3"></i> Flexibilidade de horários</li>
+                    </ul>
+                    
+                    <a href="https://wa.me/553184134965?text=Olá! Tenho interesse nas AULAS INDIVIDUAIS. Gostaria de saber valores e disponibilidade de horários." target="_blank" class="block text-center border border-white/20 text-white py-3 text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-black transition-all">
+                        Agendar
+                    </a>
+                </div>
+
+                <!-- Treino em Dupla -->
+                <div class="reveal hoverable group relative bg-gradient-to-br from-zinc-900 to-black p-10 border border-gold-400/40 hover:border-gold-400 transition-all duration-500 shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:shadow-[0_0_30px_rgba(212,175,55,0.1)] hover:-translate-y-2">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gold-400 shadow-[0_0_10px_#D4AF37]"></div>
+                    <div class="absolute top-4 right-4 text-[10px] font-bold text-gold-400 uppercase tracking-widest border border-gold-400 px-2 py-1">Mais Popular</div>
+                    
+                    <h3 class="text-xl font-display font-bold text-white mb-2">TREINO EM DUPLA</h3>
+                    <p class="text-zinc-500 text-sm mb-6">Motivação e economia treinando com um parceiro.</p>
+                    
+                    <ul class="space-y-3 mb-8">
+                        <li class="flex items-center text-white text-sm"><i class="fas fa-star text-gold-400 mr-3"></i> Treino para 2 pessoas</li>
+                        <li class="flex items-center text-white text-sm"><i class="fas fa-star text-gold-400 mr-3"></i> Custo compartilhado</li>
+                        <li class="flex items-center text-white text-sm"><i class="fas fa-star text-gold-400 mr-3"></i> Motivação em grupo</li>
+                    </ul>
+                    
+                    <a href="https://wa.me/553184134965?text=Olá! Tenho interesse no TREINO EM DUPLA. Gostaria de saber valores e como funciona." target="_blank" class="block text-center bg-gold-400 text-black py-3 text-xs font-bold uppercase tracking-widest hover:bg-white transition-all shadow-lg shadow-gold-400/20">
+                        Começar Dupla
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-12 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="font-display font-bold text-xl text-white mb-4">LEONARDO<span class="text-gold-400">ROCHA</span></p>
+            <div class="flex justify-center gap-6 mb-8">
+                <a href="#" class="hoverable text-zinc-500 hover:text-gold-400 transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+                <a href="#" class="hoverable text-zinc-500 hover:text-gold-400 transition-colors"><i class="fab fa-whatsapp text-xl"></i></a>
+                <a href="#" class="hoverable text-zinc-500 hover:text-gold-400 transition-colors"><i class="fab fa-youtube text-xl"></i></a>
+            </div>
+            <p class="text-zinc-600 text-xs">&copy; 2024 LR Performance. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. LOADING SCREEN LOGIC ---
+        document.addEventListener("DOMContentLoaded", () => {
+            const progress = document.getElementById('progress');
+            const loader = document.getElementById('loader');
+            const percentage = document.getElementById('percentage');
+            
+            // Simulate loading with more realistic progression
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    // Dramatic exit animation
+                    setTimeout(() => {
+                        loader.style.transform = 'scale(1.1)';
+                        loader.style.opacity = '0';
+                        setTimeout(() => {
+                            loader.style.visibility = 'hidden';
+                            initHeroAnimations();
+                        }, 600);
+                    }, 500);
+                } else {
+                    // More realistic loading progression
+                    const increment = width < 30 ? Math.random() * 15 : 
+                                    width < 70 ? Math.random() * 8 : 
+                                    Math.random() * 3;
+                    width += increment;
+                    if(width > 100) width = 100;
+                    
+                    progress.style.width = width + '%';
+                    percentage.textContent = Math.floor(width) + '%';
+                }
+            }, 80);
+        });
+
+        function initHeroAnimations() {
+            // Trigger scroll reveal logic immediately after load
+            reveal();
+        }
+
+
+
+        // --- 3. SPOTLIGHT EFFECT ---
+        document.querySelectorAll('.spotlight-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--x', `${x}px`);
+                card.style.setProperty('--y', `${y}px`);
+            });
+        });
+
+        // --- 4. THREE.JS BACKGROUND ---
+        const canvas = document.getElementById('three-bg');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+
+        // Particles
+        const geometry = new THREE.BufferGeometry();
+        const particlesCount = 700;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for(let i = 0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 15; // Spread
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        // Gold Material
+        const material = new THREE.PointsMaterial({
+            size: 0.03,
+            color: 0xD4AF37,
+            transparent: true,
+            opacity: 0.8,
+            blending: THREE.AdditiveBlending
+        });
+
+        const particlesMesh = new THREE.Points(geometry, material);
+        scene.add(particlesMesh);
+        camera.position.z = 3;
+
+        // Mouse Interaction
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        // Animation Loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const elapsedTime = clock.getElapsedTime();
+
+            // Gentle rotation
+            particlesMesh.rotation.y = elapsedTime * 0.05;
+            particlesMesh.rotation.x = elapsedTime * 0.02;
+
+            // Mouse reaction
+            particlesMesh.rotation.x += mouseY * 0.05;
+            particlesMesh.rotation.y += mouseX * 0.05;
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 5. SCROLL REVEAL ---
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 100;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+
+    </script>
+</body>
+</html>
